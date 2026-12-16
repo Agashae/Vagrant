@@ -14,23 +14,6 @@ Ce dépôt documente la prise en main de **Vagrant** avec **VirtualBox** : créa
 
 ---
 
-## Vagrant vs Docker
-
-Bien que les deux outils servent à automatiser et reproduire des environnements, ils ne travaillent pas au même niveau :
-
-| Critère | Vagrant | Docker |
-| :--- | :--- | :--- |
-| **Technologie** | Machines virtuelles complètes (via VirtualBox, VMware, etc.) | Conteneurs (partagent le noyau / kernel de l'OS hôte) |
-| **Isolation** | Totale (OS complet, noyau dédié, matériel virtualisé) | Au niveau des processus (plus légère) |
-| **Ressources (RAM / Disque)** | Lourdes (plusieurs Go de RAM et de disque par VM) | Très légères (quelques Mo) |
-| **Temps de démarrage** | Quelques dizaines de secondes à 1 minute | Quasi instantané (quelques secondes) |
-| **Fichier de config** | `Vagrantfile` (base : une **Box**) | `Dockerfile` / `compose.yml` (base : une **Image**) |
-| **Cas d'usage idéal** | Simuler une vraie machine (réseau, système, OS différent, lab infra) | Isoler et déployer une application ou un service (web, BDD, API) |
-
-En résumé : **Docker** isole une *application*, tandis que **Vagrant** virtualise une *machine complète*.
-
----
-
 ## Concepts clés : Box vs Vagrantfile
 
 - **La Box** : c'est l'image de base (un modèle de disque dur avec l'OS déjà installé et prêt à l'emploi) que Vagrant clone à chaque nouvelle VM.
