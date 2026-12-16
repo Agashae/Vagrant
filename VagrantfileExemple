@@ -1,0 +1,55 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+# (les 2 lignes ci-dessus ne servent qu'aux éditeurs de texte pour colorer le code)
+
+# Début de la configuration. "config" est l'objet qui contient tous les réglages.
+# Le "2" est la version du format de configuration de Vagrant (ne pas changer).
+Vagrant.configure("2") do |config|
+
+  # ---------- 1) L'IMAGE DE BASE ----------
+
+  # Choisit l'image (appelée "box") : Ubuntu 22.04 compatible VirtualBox.
+  # Vagrant la télécharge automatiquement la première fois.
+  config.vm.box = "ubuntu/jammy64"
+
+  # Nom de la machine À L'INTÉRIEUR de la VM (ce que tu verras dans le terminal).
+  config.vm.hostname = "ma-vm"
+
+  # ---------- 2) LE RÉSEAU ----------
+
+  # Redirection de port : le port 80 de la VM (guest) devient le port 8080 de ton PC (host).
+  # Résultat : http://localhost:8080 sur ton PC affiche le site de la VM.
+  config.vm.network "forwarded_port", guest: 80, host: 8080
+
+  # Réseau privé : donne à la VM une adresse IP fixe, joignable depuis ton PC.
+  # Résultat : http://192.168.56.10 fonctionne aussi.
+  config.vm.network "private_network", ip: "192.168.56.10"
+
+  # ---------- 3) LE DOSSIER PARTAGÉ ----------
+
+  # Synchronise le dossier "partage" de ton PC avec "/vagrant_data" dans la VM.
+  # "create: true" crée le dossier "partage" s'il n'existe pas encore.
+  config.vm.synced_folder "./partage", "/vagrant_data", create: true
+
+  # ---------- 4) LES RESSOURCES VIRTUALBOX ----------
+
+  # Début des réglages spécifiques à VirtualBox ("vb" représente VirtualBox).
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "ma-vm"     # Nom affiché dans l'interface de VirtualBox.
+    vb.memory = 2048      # Quantité de RAM en Mo (2048 Mo = 2 Go).
+    vb.cpus = 2           # Nombre de processeurs donnés à la VM.
+    vb.gui = false        # false = pas de fenêtre VirtualBox, on se connecte avec "vagrant ssh".
+  end                     # Fin des réglages VirtualBox.
+
+  # ---------- 5) LE PROVISIONNEMENT (installation automatique) ----------
+
+  # Lance un script shell dans la VM, une seule fois, à sa création.
+  # Tout ce qui est entre <<-SHELL et SHELL est le script.
+  config.vm.provision "shell", inline: <<-SHELL
+    apt-get update                      # Met à jour la liste des paquets disponibles.
+    apt-get install -y nginx git curl vim   # Installe nginx, git, curl, vim ("-y" = répond oui à tout).
+    systemctl enable --now nginx        # Démarre nginx maintenant et à chaque démarrage de la VM.
+    echo "<h1>Ma VM Vagrant fonctionne !</h1>" > /var/www/html/index.html   # Crée la page web de test.
+  SHELL
+
+end   # Fin de la configuration.

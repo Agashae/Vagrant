@@ -1,0 +1,48 @@
+#Installation depuis internet
+https://portal.cloud.hashicorp.com/vagrant/discover/ubuntu/trusty64
+vagrant init ubuntu/trusty64 --box-version 20191107.0.0
+
+vagrant up --provider VirtualBox
+
+
+Vagrant.configure("2") do |config|       le 2 c'est pour version 2
+
+Il y a une synthaxe de do end
+
+
+
+vagrant up        # télécharge la box + démarre la VM
+vagrant ssh       # se connecter dedans
+vagrant halt      # éteindre
+vagrant destroy   # supprimer la VM
+vagrant reload    # redémarre la VM en relisant le Vagrantfile
+cloud-init status --long    # doit afficher "status: done"
+
+
+Depuis le dossier, vagrant ssh pour se connecter en SSH à la VM, pratique pour copier coller
+
+tester que les apps installées soient là : which 7z curl btop ncdu
+
+tester que mon user est là : id agashae
+
+ajout package XFCE + xrdp sur le port RDP (3389), il faut Win + R, mstsc, l'IP fixe 192.168.56.10, puis agashae / premakumar
+
+
+La box est l'image de base (le disque dur avec l'OS déjà installé), tandis que le Vagrantfile est le fichier de configuration qui dit à Vagrant quelle box copier et comment la personnaliser (RAM, CPU, IP fixe, utilisateurs, paquets à installer).
+
+ls -la /home/vagrant/partage pour voir si le dossier partagé marche
+
+
+Créer ma box vagrant package --output ubuntu-agashae.box
+Packer fait de même mais j'ai fait manuellement
+
+cloud-init permet de configurer la VM depuis l'intérieur (hostname, utilisateurs, timezone, locale runcmd) et ça utilise un fichier user-data.yml
+cloud-init ne s'exécute qu'au premier boot. Si tu modifies le YAML, il faut donc refaire un destroy puis up, un simple reload ne suffit pas.
+
+Pour check faut vagrant ssh et cloud-init status --long # status: done
+timedatectl car on a changé la timedatectl
+cat /var/log/cloud-init-demo.txt pour voir si le fichier existe vraiment
+
+
+
+
