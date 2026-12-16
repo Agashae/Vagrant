@@ -120,3 +120,5 @@ ls -la /home/vagrant/partage
 # Vérifier que le serveur RDP écoute bien sur le port 3389
 systemctl is-active xrdp && ss -tlnp | grep 3389
 ```
+
+Aide de Claude pour la création du README.md à partir des données de Pense-betes.txt
