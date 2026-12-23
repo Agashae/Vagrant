@@ -43,13 +43,20 @@ end
 
 ### `v1.0` — Ubuntu 24.04 Desktop
 
-- **Provider :** VirtualBox
-- **Box :** `ubuntu-agashae.box` (commit `252d571`)
-- **Rôle :** Poste de travail Ubuntu 24.04 avec accès graphique distant.
-- **Provisioning :**
-  - Initialisation via `cloud-init`
-  - Création de l'utilisateur `agashae`
-  - Installation du bureau **XFCE** et du serveur **xrdp**
+- **Provider :** VirtualBox (`vb.gui = false`, mode *headless*)
+- **Box :** `ubuntu-agashae.box` (basée sur `bento/ubuntu-24.04`, commit `252d571`)
+- **Hostname / VirtualBox :** `MonVagrantCustomAgashaePremakumar`
+- **Ressources :** 4 Go de RAM (`4096` Mo), 4 CPUs
+- **Réseau :** IP fixe privée `192.168.56.10`
+- **Dossier partagé :** `./partage` (hôte Windows) ↔ `/home/vagrant/partage` (VM)
+- **Provisioning & outils :**
+  - `cloud-init` (`user-data.yml` : hostname, utilisateurs, timezone, locale, `runcmd`, `/var/log/cloud-init-demo.txt`)
+  - Outils CLI : `7zip`, `curl`, `btop`, `ncdu`
+  - Bureau léger **XFCE** (`xfce4`, `xfce4-goodies`) + serveur **xrdp** (port `3389`)
+  - Authentification SSH par mot de passe activée (`PasswordAuthentication yes`)
+- **Identifiants :**
+  - `agashae` / `premakumar` : utilisateur standard (sans `sudo`) — SSH & RDP
+  - `vagrant` / `vagrant` : administrateur (`sudo` sans mot de passe) — `vagrant ssh` & RDP
 
 ### `v1.1-samba` — Serveur de fichiers Samba (multi-VM)
 
