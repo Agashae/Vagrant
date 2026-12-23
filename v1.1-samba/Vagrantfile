@@ -1,0 +1,53 @@
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/ubuntu-24.04"
+
+  config.vm.define "nas" do |nas|
+    nas.vm.hostname = "nas-agashae"
+    nas.vm.network "private_network", ip: "192.168.58.12"
+    nas.vm.provision "shell", inline: <<-SHELL
+      set -e
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update -y && apt-get install -y samba
+
+      id -u agashae >/dev/null 2>&1 || useradd -m -s /usr/sbin/nologin agashae
+      printf "LaboSamba123!\nLaboSamba123!\n" | smbpasswd -a -s agashae
+      smbpasswd -e agashae
+
+      mkdir -p /srv/samba/partage
+      chown -R agashae:agashae /srv/samba/partage
+      chmod 0770 /srv/samba/partage
+
+      cat >/etc/samba/smb.conf <<'EOF'
+[global]
+   workgroup = WORKGROUP
+   server role = standalone server
+   map to guest = Never
+
+[partage]
+   path = /srv/samba/partage
+   browsable = yes
+   writable = yes
+   guest ok = no
+   valid users = agashae
+   create mask = 0660
+   directory mask = 0770
+EOF
+      systemctl restart smbd
+    SHELL
+  end
+
+  config.vm.define "client" do |cli|
+    cli.vm.hostname = "client-agashae"
+    cli.vm.network "private_network", ip: "192.168.58.13"
+    cli.vm.provision "shell", inline: <<-SHELL
+      set -e
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update -y && apt-get install -y cifs-utils
+
+      mkdir -p /mnt/nas
+      umount /mnt/nas 2>/dev/null || true
+      mount -t cifs //192.168.58.12/partage /mnt/nas -o username=agashae,password=LaboSamba123!,uid=1000,gid=1000
+      echo "Test Samba OK" > /mnt/nas/test.txt
+    SHELL
+  end
+end

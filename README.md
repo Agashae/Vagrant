@@ -35,6 +35,7 @@ end
 | Version | Labo | Provider | VMs / Boxes | Release |
 | :--- | :--- | :--- | :--- | :--- |
 | `v1.0` | Ubuntu 24.04 Desktop (XFCE + xrdp) | VirtualBox | `ubuntu-agashae.box` (1 VM) | [Release v1.0](https://github.com/Agashae/Vagrant/releases/tag/v1.0) |
+| `v1.1-samba` | Serveur de fichiers Samba multi-VM | VMware (`vmware_desktop`) | `nas-agashae.box`, `client-agashae.box` (2 VMs) | [Release v1.1-samba](https://github.com/Agashae/Vagrant/releases/tag/v1.1-samba) |
 
 ---
 
@@ -50,21 +51,40 @@ end
   - Création de l'utilisateur `agashae`
   - Installation du bureau **XFCE** et du serveur **xrdp**
 
+### `v1.1-samba` — Serveur de fichiers Samba (multi-VM)
+
+Une `.box` Vagrant ne pouvant contenir qu'une seule machine virtuelle, ce labo repose sur deux boxes distinctes déployées sur le même réseau privé (source : [v1.1-samba/Vagrantfile](v1.1-samba/Vagrantfile)) :
+
+| VM | Box | IP privée | Rôle |
+| :--- | :--- | :--- | :--- |
+| `nas` | `nas-agashae.box` | `192.168.58.12` | Serveur de fichiers Samba |
+| `client` | `client-agashae.box` | `192.168.58.13` | Client SMB (`cifs-utils`) |
+
+- **Provider :** VMware (`vmware_desktop`)
+- **Provisioning `nas` (`192.168.58.12`) :**
+  - Utilisateur système `agashae` sans shell (`/usr/sbin/nologin`) + compte Samba associé (`smbpasswd`)
+  - Dossier partagé `/srv/samba/partage` (`0770`, propriétaire `agashae:agashae`)
+  - Configuration `/etc/samba/smb.conf` : `guest ok = no`, `valid users = agashae`, masques `0660` (fichiers) / `0770` (dossiers)
+- **Provisioning `client` (`192.168.58.13`) :**
+  - Installation de `cifs-utils`
+  - Montage automatique de `//192.168.58.12/partage` sur `/mnt/nas`
+  - Création du fichier de test `/mnt/nas/test.txt` contenant `Test Samba OK`
+
 ---
 
 ## Comment l'utiliser
 
 ### Prérequis
-- **VirtualBox** installé
+- **VirtualBox** (pour `v1.0`) ou **VMware** (pour `v1.1-samba`) installé
 - **Vagrant** installé
 
 ### Déploiement
-1. Récupérer la box et les instructions d'installation depuis la [Release v1.0](https://github.com/Agashae/Vagrant/releases/tag/v1.0) (ou cloner le dépôt dans un dossier local).
-2. Ouvrir un terminal dans ce dossier et lancer :
+1. Récupérer les boxes et commandes d'installation depuis la release souhaitée dans le tableau ci-dessus (ou cloner le dépôt).
+2. Ouvrir un terminal dans le dossier du projet et lancer :
    ```bash
    vagrant up
    ```
-   *(Le premier démarrage initialise la VM et exécute le provisioning automatiquement.)*
+   *(Le premier démarrage initialise la/les VM et exécute le provisioning automatiquement.)*
 
 *(Alternative : pour partir d'une box depuis le catalogue HashiCorp, ex. [ubuntu/trusty64](https://portal.cloud.hashicorp.com/vagrant/discover/ubuntu/trusty64) :)*
 ```bash
@@ -72,12 +92,14 @@ vagrant init ubuntu/trusty64 --box-version 20191107.0.0
 vagrant up --provider VirtualBox
 ```
 
-### Connexion à la VM
+### Connexion aux VMs
 - **En SSH (via Vagrant) :**
   ```bash
-  vagrant ssh
+  vagrant ssh          # Labo mono-VM (v1.0)
+  vagrant ssh nas      # Labo multi-VM (v1.1-samba)
+  vagrant ssh client   # Labo multi-VM (v1.1-samba)
   ```
-- **En Bureau à distance (RDP / port 3389) depuis Windows :**
+- **En Bureau à distance (RDP / port 3389, `v1.0` uniquement) depuis Windows :**
   1. Faire `Win + R`, taper `mstsc` et valider.
   2. Saisir l'IP de la VM.
   3. Se connecter avec le compte `agashae` (ou `vagrant`).
@@ -86,22 +108,43 @@ vagrant up --provider VirtualBox
 
 ## Tests et commandes de vérification
 
-> **Note Windows (CMD / PowerShell) :** les commandes Linux (`sudo`, `cat`, `ls`, `grep`) doivent être exécutées à l'intérieur de la VM via `vagrant ssh -c "..."` et non directement dans le terminal Windows.
+> **Note Windows (CMD / PowerShell) :** les commandes Linux (`sudo`, `cat`, `ls`, `grep`) doivent être exécutées à l'intérieur des VMs via `vagrant ssh <nom> -c "..."` et non directement dans le terminal Windows.
 
 ### Gestion de la VM (depuis le PC hôte)
 
 | Commande | Action |
 | :--- | :--- |
-| `vagrant up` | Crée et démarre la VM |
-| `vagrant ssh` | Ouvre un terminal SSH dans la VM |
-| `vagrant reload` | Redémarre la VM en appliquant les modifications du `Vagrantfile` |
-| `vagrant reload --provision` | Redémarre la VM et ré-exécute le provisioning |
-| `vagrant halt` | Éteint proprement la VM |
-| `vagrant destroy -f` | Supprime complètement la VM |
-| `vagrant status` | Affiche l'état actuel de la VM |
+| `vagrant up` | Crée et démarre la ou les VMs |
+| `vagrant ssh [nom]` | Ouvre un terminal SSH dans la VM |
+| `vagrant reload [nom]` | Redémarre la VM en appliquant les modifications du `Vagrantfile` |
+| `vagrant reload --provision` | Redémarre et ré-exécute le provisioning |
+| `vagrant halt` | Éteint proprement la ou les VMs |
+| `vagrant destroy -f` | Supprime complètement la ou les VMs |
+| `vagrant status` | Affiche l'état actuel des VMs |
 
 ### Vérification `v1.0`
 
 ```bash
 vagrant ssh -c "id agashae && systemctl is-active xrdp"
 ```
+
+### Vérification `v1.1-samba`
+
+1. **Vérifier côté `nas` le fichier créé par le client :**
+
+   ```bash
+   vagrant ssh nas -c "sudo cat /srv/samba/partage/test.txt"
+   ```
+
+   Résultat attendu : `Test Samba OK`
+
+2. **Tester l'écriture depuis `client` et la lecture côté `nas` :**
+
+   ```bash
+   vagrant ssh client -c "echo 'Rapport OK' | tee /mnt/nas/rapport.txt"
+   vagrant ssh nas -c "sudo cat /srv/samba/partage/rapport.txt"
+   ```
+
+   Résultat attendu : `Rapport OK`
+
+> **Limitation connue (`v1.1-samba`) :** le montage `/mnt/nas` n'est pas encore persisté dans `/etc/fstab` et disparaît après un `vagrant reload client`.
