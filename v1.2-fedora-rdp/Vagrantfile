@@ -1,0 +1,29 @@
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/fedora-41"
+  config.vm.hostname = "fedora-agashae"
+  config.vm.network "forwarded_port", guest: 3389, host: 3389, id: "rdp", auto_correct: true
+
+  config.vm.provider "vmware_desktop" do |vm|
+    vm.gui = true
+    vm.vmx["displayName"] = "fedora-agashae"
+    vm.vmx["memsize"] = "2048"
+    vm.vmx["numvcpus"] = "2"
+  end
+
+  config.vm.provision "shell", inline: <<-SHELL
+    set -e
+    dnf group install -y xfce-desktop-environment
+    dnf install -y xrdp
+    systemctl enable --now xrdp
+
+    if systemctl is-active --quiet firewalld; then
+      firewall-cmd --permanent --add-service=rdp
+      firewall-cmd --reload
+    fi
+
+    echo "startxfce4" > /home/vagrant/.xsession
+    chown vagrant:vagrant /home/vagrant/.xsession
+    chmod +x /home/vagrant/.xsession
+    echo "vagrant:vagrant" | chpasswd
+  SHELL
+end

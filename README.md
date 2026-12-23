@@ -36,6 +36,7 @@ end
 | :--- | :--- | :--- | :--- | :--- |
 | `v1.0` | Ubuntu 24.04 Desktop (XFCE + xrdp) | VirtualBox | `ubuntu-agashae.box` (1 VM) | [Release v1.0](https://github.com/Agashae/Vagrant/releases/tag/v1.0) |
 | `v1.1-samba` | Serveur de fichiers Samba multi-VM | VMware (`vmware_desktop`) | `nas-agashae.box`, `client-agashae.box` (2 VMs) | [Release v1.1-samba](https://github.com/Agashae/Vagrant/releases/tag/v1.1-samba) |
+| `v1.2-fedora-rdp` | Fedora 41 + XFCE / xrdp | VMware (`vmware_desktop`) | `fedora-agashae.box` / `bento/fedora-41` (1 VM) | [Release v1.2-fedora-rdp](https://github.com/Agashae/Vagrant/releases/tag/v1.2-fedora-rdp) |
 
 ---
 
@@ -77,12 +78,25 @@ Une `.box` Vagrant ne pouvant contenir qu'une seule machine virtuelle, ce labo r
   - Montage automatique de `//192.168.58.12/partage` sur `/mnt/nas`
   - Création du fichier de test `/mnt/nas/test.txt` contenant `Test Samba OK`
 
+### `v1.2-fedora-rdp` — Fedora 41 + XFCE / xrdp
+
+- **Provider :** VMware (`vmware_desktop`, `vm.gui = true`)
+- **Box :** `bento/fedora-41` (ou `fedora-agashae.box`, source : [v1.2-fedora-rdp/Vagrantfile](v1.2-fedora-rdp/Vagrantfile))
+- **Hostname / VMware :** `fedora-agashae`
+- **Ressources :** 2 Go de RAM (`2048` Mo), 2 vCPUs
+- **Réseau :** `forwarded_port` (`guest: 3389`, `host: 3389`, `auto_correct: true`) au lieu de `private_network` pour éviter l'erreur `NetworkManager IP configuration could not be reserved`
+- **Provisioning :**
+  - Installation de `xfce-desktop-environment` et `xrdp` (`xrdp-selinux` inclus, SELinux reste `Enforcing`)
+  - Activation de `xrdp` et ouverture du service `rdp` dans `firewalld`
+  - Configuration de `/home/vagrant/.xsession` (`startxfce4`)
+- **Identifiant :** `vagrant` / `vagrant`
+
 ---
 
 ## Comment l'utiliser
 
 ### Prérequis
-- **VirtualBox** (pour `v1.0`) ou **VMware** (pour `v1.1-samba`) installé
+- **VirtualBox** (pour `v1.0`) ou **VMware** (pour `v1.1-samba`, `v1.2-fedora-rdp`) installé
 - **Vagrant** installé
 
 ### Déploiement
@@ -102,14 +116,14 @@ vagrant up --provider VirtualBox
 ### Connexion aux VMs
 - **En SSH (via Vagrant) :**
   ```bash
-  vagrant ssh          # Labo mono-VM (v1.0)
+  vagrant ssh          # Labo mono-VM (v1.0, v1.2-fedora-rdp)
   vagrant ssh nas      # Labo multi-VM (v1.1-samba)
   vagrant ssh client   # Labo multi-VM (v1.1-samba)
   ```
-- **En Bureau à distance (RDP / port 3389, `v1.0` uniquement) depuis Windows :**
+- **En Bureau à distance (RDP / port 3389, `v1.0` et `v1.2-fedora-rdp`) depuis Windows :**
   1. Faire `Win + R`, taper `mstsc` et valider.
-  2. Saisir l'IP de la VM.
-  3. Se connecter avec le compte `agashae` (ou `vagrant`).
+  2. Saisir l'IP de la VM (`192.168.56.10` pour `v1.0`, `127.0.0.1:3389` ou l'IP NAT pour `v1.2-fedora-rdp`).
+  3. Se connecter avec le compte `agashae` (pour `v1.0`) ou `vagrant` (pour `v1.0` / `v1.2-fedora-rdp`).
 
 ---
 
@@ -127,7 +141,7 @@ vagrant up --provider VirtualBox
 | `vagrant reload --provision` | Redémarre et ré-exécute le provisioning |
 | `vagrant halt` | Éteint proprement la ou les VMs |
 | `vagrant destroy -f` | Supprime complètement la ou les VMs |
-| `vagrant status` | Affiche l'état actuel des VMs |
+| `vagrant status` | Affiche l'état actuel de la VM |
 
 ### Vérification `v1.0`
 
@@ -155,3 +169,12 @@ vagrant ssh -c "id agashae && systemctl is-active xrdp"
    Résultat attendu : `Rapport OK`
 
 > **Limitation connue (`v1.1-samba`) :** le montage `/mnt/nas` n'est pas encore persisté dans `/etc/fstab` et disparaît après un `vagrant reload client`.
+
+### Vérification `v1.2-fedora-rdp`
+
+```bash
+vagrant port
+vagrant ssh -c "systemctl is-active xrdp && getenforce"
+```
+
+Résultat attendu : `active` et `Enforcing`.
