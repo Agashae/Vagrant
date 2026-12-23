@@ -36,7 +36,7 @@ end
 | :--- | :--- | :--- | :--- | :--- |
 | `v1.0` | Ubuntu 24.04 Desktop (XFCE + xrdp) | VirtualBox | `ubuntu-agashae.box` (1 VM) | [Release v1.0](https://github.com/Agashae/Vagrant/releases/tag/v1.0) |
 | `v1.1-samba` | Serveur de fichiers Samba multi-VM | VMware (`vmware_desktop`) | `nas-agashae.box`, `client-agashae.box` (2 VMs) | [Release v1.1-samba](https://github.com/Agashae/Vagrant/releases/tag/v1.1-samba) |
-| `v1.2-fedora-rdp` | Fedora 41 + XFCE / xrdp | VMware (`vmware_desktop`) | `fedora-agashae.box` / `bento/fedora-41` (1 VM) | [Release v1.2-fedora-rdp](https://github.com/Agashae/Vagrant/releases/tag/v1.2-fedora-rdp) |
+| `v1.2-fedora-rdp` | Fedora 41 + XFCE / xrdp | VMware (`vmware_desktop`) | `bento/fedora-41` (1 VM) | [Release v1.2-fedora-rdp](https://github.com/Agashae/Vagrant/releases/tag/v1.2-fedora-rdp) |
 
 ---
 
@@ -81,7 +81,7 @@ Une `.box` Vagrant ne pouvant contenir qu'une seule machine virtuelle, ce labo r
 ### `v1.2-fedora-rdp` — Fedora 41 + XFCE / xrdp
 
 - **Provider :** VMware (`vmware_desktop`, `vm.gui = true`)
-- **Box :** `bento/fedora-41` (ou `fedora-agashae.box`, source : [v1.2-fedora-rdp/Vagrantfile](v1.2-fedora-rdp/Vagrantfile))
+- **Box :** `bento/fedora-41` (source : [v1.2-fedora-rdp/Vagrantfile](v1.2-fedora-rdp/Vagrantfile))
 - **Hostname / VMware :** `fedora-agashae`
 - **Ressources :** 2 Go de RAM (`2048` Mo), 2 vCPUs
 - **Réseau :** `forwarded_port` (`guest: 3389`, `host: 3389`, `auto_correct: true`) au lieu de `private_network` pour éviter l'erreur `NetworkManager IP configuration could not be reserved`
