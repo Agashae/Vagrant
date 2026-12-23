@@ -1,4 +1,4 @@
-# Vagrant — Labos d'apprentissage
+# Vagrant — P_Bulle
 
 **Vagrant** est un outil open-source (créé par HashiCorp) qui permet d'automatiser la création, la configuration et la gestion de machines virtuelles à partir de fichiers de code (**Infrastructure as Code**).
 
